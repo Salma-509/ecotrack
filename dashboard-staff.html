@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard - EcoTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    
+    <nav class="dash-nav">
+        <div class="dash-logo">
+            <div class="logo-icon"><i class="fas fa-leaf"></i></div>
+            EcoTrack
+        </div>
+        <div class="dash-actions">
+            <span id="langToggle" class="lang-text" style="cursor:pointer;"><i class="fas fa-globe"></i> <span id="currentLang">EN</span></span>
+            <span class="user-name">Suresh M</span>
+            <a href="login.html" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <main class="dash-container">
+        
+        <div class="page-header">
+            <div class="page-title">
+                <h1>Welcome, <span class="user-name"></span> 🧑‍🔧</h1>
+                <p class="page-subtitle" data-lang="staffDashTitle">Assigned Tasks</p>
+            </div>
+        </div>
+
+        <section class="tasks-grid" id="staffTasksGrid">
+            <p class="text-center" style="grid-column: 1 / -1;">Loading assigned tasks from DB...</p>
+        </section>
+
+    </main>
+
+    <script src="js/main.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        async function fetchStaffTasks() {
+            try {
+                const reports = await API.fetchReports();
+                // Filter merely for demo: show only non-completed tasks or assigned tasks
+                const tasks = reports.filter(r => r.status === 'pending' || r.status === 'assigned' || r.status === 'in_progress');
+                
+                const grid = document.getElementById('staffTasksGrid');
+                grid.innerHTML = '';
+                
+                if (tasks.length === 0) {
+                    grid.innerHTML = '<p class="text-center" style="grid-column: 1 / -1;">No pending tasks for you.</p>';
+                    return;
+                }
+
+                tasks.forEach(rep => {
+                    const shortId = rep._id.substring(rep._id.length - 6).toUpperCase();
+                    
+                    let badgeClass = 'badge-pending';
+                    let badgeText = '<span data-lang="pendingReports">Pending</span>';
+                    if (rep.status === 'assigned') { badgeClass = 'badge-assigned'; badgeText = 'Assigned'; }
+                    else if (rep.status === 'in_progress') { badgeClass = 'badge-progress'; badgeText = '<span data-lang="inProgressReports">In Progress</span>'; }
+                    
+                    const sevClass = rep.severity === 'critical' ? 'badge-critical' : (rep.severity === 'high' ? 'badge-warning' : 'badge-medium');
+                    const locText = rep.location ? `${rep.location.lat.toFixed(4)}, ${rep.location.lng.toFixed(4)}` : 'Unknown Location';
+
+                    let actionsHtml = '';
+                    if (rep.status === 'pending') {
+                        actionsHtml = `<button class="btn btn-outline btn-full" onclick="updateTaskStatus('${rep._id}', 'assigned')"><i class="far fa-thumbs-up"></i> <span data-lang="acceptTask">Accept Task</span></button>`;
+                    } else if (rep.status === 'assigned') {
+                        actionsHtml = `<button class="btn btn-primary btn-full" onclick="updateTaskStatus('${rep._id}', 'in_progress')"><i class="fas fa-play"></i> <span data-lang="startTask">Start Task</span></button>`;
+                    } else if (rep.status === 'in_progress') {
+                        actionsHtml = `<button class="btn btn-success btn-full" style="background:#10b981; color:#fff;" onclick="updateTaskStatus('${rep._id}', 'completed')"><i class="far fa-check-circle"></i> <span data-lang="completeTask">Mark Completed</span></button>`;
+                    }
+                    
+                    const imageHtml = rep.imageURL ? `<img src="${rep.imageURL}" alt="Waste Image" style="width:100%; height:150px; object-fit:cover; border-radius: 8px; margin-bottom: 0.5rem; border:1px solid #e2e8f0;">` : '';
+
+                    grid.innerHTML += `
+                        <div class="card task-item">
+                            <div class="task-top">
+                                <div>
+                                    <h3>#${shortId}</h3>
+                                    <div class="d-flex gap-2">
+                                        <span class="badge ${badgeClass}">${badgeText}</span>
+                                        <span class="badge ${sevClass}" style="text-transform:capitalize;">${rep.severity}</span>
+                                    </div>
+                                </div>
+                                <span class="task-type-label" style="text-transform:capitalize;">${rep.wasteType}</span>
+                            </div>
+                            <div>
+                                ${imageHtml}
+                                <p class="text-sm font-weight-bold" style="color:var(--primary-color); margin-bottom: 0.2rem;"><i class="fas fa-user-circle"></i> Reported by: ${rep.citizenName || 'Citizen'}</p>
+                                <p class="task-desc">${rep.description || 'No description provided'}</p>
+                                <p class="task-loc"><i class="fas fa-map-marker-alt"></i> ${locText}</p>
+                            </div>
+                            <div class="task-actions-row">
+                                ${actionsHtml}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                const curLang = localStorage.getItem('ecoTrackLang');
+                if (curLang && typeof switchLanguage === 'function') {
+                    switchLanguage(curLang);
+                }
+
+            } catch (err) {
+                document.getElementById('staffTasksGrid').innerHTML = '<p class="text-center text-danger" style="grid-column: 1 / -1;">Error loading tasks.</p>';
+            }
+        }
+
+        async function updateTaskStatus(id, newStatus) {
+            try {
+                const response = await fetch(`http://localhost:5005/api/reports/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                if (response.ok) {
+                    fetchStaffTasks(); // Refresh
+                } else {
+                    alert('Failed to update task status.');
+                }
+            } catch (err) {
+                alert('Error updating task: ' + err.message);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', fetchStaffTasks);
+    </script>
+</body>
+</html>

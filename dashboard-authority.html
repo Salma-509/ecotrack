@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authority Dashboard - EcoTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    
+    <nav class="dash-nav">
+        <div class="dash-logo">
+            <div class="logo-icon"><i class="fas fa-leaf"></i></div>
+            EcoTrack
+        </div>
+        <div class="dash-actions">
+            <span id="langToggle" class="lang-text" style="cursor:pointer;"><i class="fas fa-globe"></i> <span id="currentLang">EN</span></span>
+            <span class="user-name">Priya Sharma</span>
+            <a href="login.html" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <main class="dash-container">
+        
+        <div class="page-header">
+            <div class="page-title">
+                <h1 data-lang="authDashTitle">Complaints Overview</h1>
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="card stat-card">
+                <div class="stat-info">
+                    <p data-lang="totalReports">Total Complaints</p>
+                    <h2 id="totalCount">0</h2>
+                </div>
+                <div class="stat-icon icon-gray">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+            </div>
+            
+            <div class="card stat-card">
+                <div class="stat-info">
+                    <p data-lang="pendingReports">Pending</p>
+                    <h2 id="pendingCount">0</h2>
+                </div>
+                <div class="stat-icon icon-orange">
+                    <i class="far fa-clock"></i>
+                </div>
+            </div>
+
+            <div class="card stat-card">
+                <div class="stat-info">
+                    <p data-lang="inProgressReports">In Progress</p>
+                    <h2 id="progressCount">0</h2>
+                </div>
+                <div class="stat-icon icon-blue">
+                    <i class="fas fa-spinner"></i>
+                </div>
+            </div>
+
+            <div class="card stat-card">
+                <div class="stat-info">
+                    <p data-lang="completedReports">Completed</p>
+                    <h2 id="completedCount">0</h2>
+                </div>
+                <div class="stat-icon icon-green">
+                    <i class="far fa-check-circle"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts per screenshot -->
+        <div class="charts-row">
+            <div class="card chart-card">
+                <h3 data-lang="wasteChartTitle">Waste Type Analytics</h3>
+                <div class="chart-container-inner">
+                    <canvas id="wasteChart"></canvas>
+                </div>
+            </div>
+            <div class="card chart-card">
+                <h3 data-lang="severityChartTitle">Severity Analytics</h3>
+                <div class="chart-container-inner">
+                    <canvas id="severityChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <section class="table-section mt-4">
+            <div class="d-flex justify-between align-center mb-4">
+                <h3 style="margin:0;" data-lang="complaintManagement">All Complaints</h3>
+                <select class="btn btn-outline" style="min-width:120px; font-size:0.9rem;">
+                    <option>All</option>
+                </select>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Waste Type</th>
+                            <th>Severity</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="authTableBody">
+                        <tr><td colspan="6" class="text-center" style="text-align:center;">Loading Database Records...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Formal Assignment Modal -->
+        <div id="assignModal" class="modal-overlay d-none">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3>Formal Task Assignment</h3>
+                    <button type="button" class="close-modal-btn" onclick="closeAssignModal()">&times;</button>
+                </div>
+                <form id="assignTaskForm" class="neat-form" onsubmit="submitAssignment(event)">
+                    <input type="hidden" id="assignTaskId">
+                    <div class="form-group">
+                        <label>Complaint ID</label>
+                        <input type="text" id="displayTaskId" class="form-control" readonly>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col">
+                            <label>Assign to Cleaning Staff</label>
+                            <select id="staffSelect" class="form-control" required>
+                                <option value="">-- Select Available Staff --</option>
+                                <option value="staff1">Staff: Mahesh (Zone A)</option>
+                                <option value="staff2">Staff: Suresh (Zone B)</option>
+                                <option value="staff3">Staff: Kamalesh (Zone C)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group mt-3 flex justify-end gap-2">
+                        <button type="button" class="btn btn-outline" onclick="closeAssignModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Confirm Assignment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="js/main.js"></script>
+    <script src="js/charts.js"></script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Waste - EcoTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .image-preview-wrapper {
+            position: relative;
+            margin-top: 1rem;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+        #imagePreview {
+            width: 100%;
+            display: block;
+            object-fit: cover;
+            max-height: 300px;
+        }
+        .remove-img-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(239, 68, 68, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1rem;
+            transition: 0.2s;
+        }
+        .remove-img-btn:hover {
+            background: rgba(220, 38, 38, 1);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- Restored identical Lovable-style Navbar -->
+    <nav class="dash-nav">
+        <div class="dash-logo" style="cursor: pointer;" onclick="window.location.href='dashboard-user.html'">
+            <div class="logo-icon"><i class="fas fa-leaf"></i></div>
+            EcoTrack
+        </div>
+        <div class="dash-actions">
+            <span class="lang-text"><i class="fas fa-globe"></i> <span id="currentLang">தமிழ்</span></span>
+            <span class="user-name">Ravi Kumar</span>
+            <a href="dashboard-user.html" class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;"><i class="fas fa-arrow-left"></i> Back</a>
+        </div>
+    </nav>
+
+    <main class="form-container">
+        <div class="card form-card shadow-lg align-neat">
+            
+            <div class="form-header-center">
+                <div class="report-icon-header">
+                    <i class="fas fa-camera text-primary"></i>
+                </div>
+                <h2 data-lang="reportWasteTitle">Report a Waste Issue</h2>
+                <p class="text-muted" data-lang="reportDesc">Ensure environmental safety by officially reporting waste. We will dispatch the nearest cleaning staff immediately after review.</p>
+            </div>
+
+            <form id="reportWasteForm" class="neat-form">
+                
+                <!-- Enhanced Image Upload (Direct Camera Capture Format) -->
+                <div class="form-group">
+                    <label data-lang="uploadImage">Live Camera Capture / Image Upload (Required)</label>
+                    
+                    <div class="camera-zone" id="cameraZone">
+                        <!-- 'capture="environment"' triggers the rear-camera natively on mobile devices -->
+                        <input type="file" id="wastePic" accept="image/*" capture="environment" required class="d-none" onchange="previewImage(event)">
+                        <label for="wastePic" class="camera-btn text-primary">
+                            <i class="fas fa-camera fa-3x mb-2 text-primary"></i>
+                            <span data-lang="tapToClick" class="font-weight-600">Tap to Snap Photo or Upload from Gallery</span>
+                            <span style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.3rem;">Supports JPG, PNG formats utilizing Native Camera</span>
+                        </label>
+                    </div>
+
+                    <!-- Dynamic Formal Image Preview -->
+                    <div id="imagePreviewContainer" class="d-none image-preview-wrapper">
+                        <img id="imagePreview" src="" alt="Waste Selection Preview">
+                        <button type="button" class="remove-img-btn" onclick="clearImage()" title="Remove Snapshot">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group row responsive-row align-items-start mt-4">
+                    <div class="col">
+                        <label data-lang="wasteType">Waste Category Type</label>
+                        <select id="wasteType" required class="form-control">
+                            <option value="">-- Select Type --</option>
+                            <option value="plastic">Plastic</option>
+                            <option value="organic">Organic Feed</option>
+                            <option value="biomedical">Biomedical Hazard</option>
+                            <option value="construction">Construction Debris</option>
+                            <option value="hazardous">Hazardous / Chemical</option>
+                        </select>
+                    </div>
+                    <div class="col">
+                        <label data-lang="severity">Priority / Severity Level</label>
+                        <select id="severity" required class="form-control">
+                            <option value="">-- Select Severity --</option>
+                            <option value="low">Low (Standard)</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                            <option value="critical">Critical (Immediate Danger)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- GPS Location picker -->
+                <div class="form-group">
+                    <label data-lang="locationText">Precise Problem Grid Location</label>
+                    <div class="input-group neat-input-group">
+                        <input type="text" id="gpsInput" placeholder="Detecting accurate GPS coordinates..." readonly class="form-control bg-light">
+                        <button type="button" class="btn btn-secondary map-btn" id="fetchGpsBtn" title="Scan GPS Position">
+                            <i class="fas fa-crosshairs text-primary" style="font-size: 1.2rem;"></i>
+                        </button>
+                    </div>
+                    <!-- Small Map View Placeholder -->
+                    <div id="miniMap" class="map-placeholder map-mini mt-2 border-radius" style="background:#f1f5f9; border: 1px solid var(--border-color); display:flex; justify-content:center; align-items:center;">
+                        <span style="color:var(--text-muted); font-size:0.9rem;"><i class="fas fa-map text-muted fa-2x mb-2" style="display:block; text-align:center;"></i> Live Map Unavailable</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label data-lang="addDescription">Issue Details / Landmarks</label>
+                    <textarea id="desc" rows="4" class="form-control textarea-resize" placeholder="Example: Near the central park gate 2. It smells heavily and looks hazardous." required></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full btn-large shadow mt-4" data-lang="submitReport" style="padding: 1.2rem;">
+                    <i class="fas fa-cloud-upload-alt mr-2" style="font-size: 1.2rem;"></i> Submit Official Report
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <script src="js/main.js"></script>
+    <script src="js/maps.js"></script>
+    <script src="js/api.js"></script>
+    
+    <!-- Inbuilt Script fixing Image Capture Layout Form Dynamics -->
+    <script>
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('imagePreview').src = e.target.result;
+                    document.getElementById('imagePreviewContainer').classList.remove('d-none');
+                    document.getElementById('cameraZone').classList.add('d-none');
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function clearImage() {
+            document.getElementById('wastePic').value = "";
+            document.getElementById('imagePreview').src = "";
+            document.getElementById('imagePreviewContainer').classList.add('d-none');
+            document.getElementById('cameraZone').classList.remove('d-none');
+        }
+    </script>
+</body>
+</html>

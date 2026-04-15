@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoTrack - Smart Waste Management</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-globe-americas text-primary"></i>
+            <span class="logo-text">EcoTrack</span>
+        </div>
+        <div class="nav-links">
+            <a href="login.html" class="nav-btn btn-outline"><i class="fas fa-sign-in-alt"></i> <span
+                    data-lang="login">Login</span></a>
+            <a href="signup.html" class="nav-btn btn-primary"><i class="fas fa-user-plus"></i> <span
+                    data-lang="signup">Signup</span></a>
+            <button id="langToggle" class="icon-btn" title="Toggle Language">
+                <i class="fas fa-language"></i> <span id="currentLang">EN</span>
+            </button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1 data-lang="heroTitle">Smart Waste Management System</h1>
+            <p data-lang="heroDesc">Empowering citizens, authorities, and cleaning staff to track, report, and rapidly
+                resolve waste issues through a unified platform.</p>
+            <div class="hero-actions">
+                <a href="signup.html" class="btn btn-primary btn-large" data-lang="getStarted">Get Started</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="features" id="features">
+        <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-camera"></i></div>
+            <h3 data-lang="featReport">Report Waste</h3>
+            <p data-lang="featReportDesc">Easily snap a photo and report waste accumulation in your area.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <h3 data-lang="featTrack">Live Tracking</h3>
+            <p data-lang="featTrackDesc">Track the real-time status and location of cleaning staff.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+            <h3 data-lang="featClean">Fast Cleanup</h3>
+            <p data-lang="featCleanDesc">Smart routing ensures the nearest staff resolves issues quickly.</p>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>&copy; 2026 EcoTrack. All rights reserved.</p>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+
+</html>

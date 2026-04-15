@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup - EcoTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="auth-page">
+    <div class="auth-wrapper">
+        <div class="auth-card signup-card">
+            <div class="auth-header">
+                <h2>EcoTrack</h2>
+                <p data-lang="createAccount">Create a new account</p>
+                <button id="langToggle" class="icon-btn auth-lang"><i class="fas fa-language"></i> <span id="currentLang">EN</span></button>
+            </div>
+            
+            <form id="signupForm" class="auth-form">
+                <div class="form-group">
+                    <label data-lang="fullName">Full Name</label>
+                    <input type="text" id="fullname" required>
+                </div>
+                <div class="form-group">
+                    <label data-lang="email">Email Address</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group row">
+                    <div class="col">
+                        <label data-lang="password">Password</label>
+                        <input type="password" id="password" required>
+                    </div>
+                    <div class="col">
+                        <label data-lang="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label data-lang="role">Role</label>
+                    <select id="role" required>
+                        <option value="citizen" data-lang="roleCitizen">Citizen</option>
+                        <option value="authority" data-lang="roleAuthority">Authority</option>
+                        <option value="staff" data-lang="roleStaff">Cleaning Staff</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-full" data-lang="signupBtnStr">Sign Up</button>
+            </form>
+            
+            <div class="auth-footer">
+                <p><span data-lang="alreadyHaveAccount">Already have an account?</span> <a href="login.html" data-lang="login">Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Complaint - EcoTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/maps.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dashboard-bg">
+    <nav class="dash-nav">
+        <div class="dash-logo">
+            <a href="dashboard-user.html" class="text-secondary"><i class="fas fa-arrow-left"></i></a>
+            <span class="ml-2" data-lang="trackComplaintTitle">Track Status</span>
+        </div>
+        <div class="dash-controls">
+            <button id="langToggle" class="icon-btn" title="Toggle Language">
+                <i class="fas fa-language"></i> <span id="currentLang">EN</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="track-container">
+        
+        <div class="card shadow mb-4">
+            <div class="track-header">
+                <h3><span data-lang="complaintId">Complaint ID:</span> <span id="trackComplaintId">#---</span></h3>
+                <span id="trackStatusBadge" class="badge text-lg px-3 py-2">Loading...</span>
+            </div>
+            <div class="track-info row mt-3">
+                <div class="col">
+                    <p class="text-muted m-0" data-lang="wasteType">Type</p>
+                    <p class="font-weight-bold" id="trackType" style="text-transform:capitalize;">---</p>
+                </div>
+                <div class="col">
+                    <p class="text-muted m-0" data-lang="locationText">Location</p>
+                    <p class="font-weight-bold" id="trackLocation">---</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow mb-4">
+            <h4 data-lang="timelineTitle">Status Timeline</h4>
+            <div class="timeline mt-4" id="trackTimeline">
+                <p>Loading timeline...</p>
+            </div>
+        </div>
+
+        <div class="card shadow map-widget map-large">
+            <h4 data-lang="liveTrackingMap">Live Staff Tracking Map</h4>
+            <div id="liveTrackMap" class="map-placeholder mt-3 border-radius">
+                <i class="fas fa-map-marked-alt fa-3x" style="color: #3182ce;"></i>
+                <p>Tracking Unit #42 (Arriving shortly)</p>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="js/main.js"></script>
+    <script src="js/maps.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+
+            if (!id) {
+                document.getElementById('trackTimeline').innerHTML = '<p class="text-danger">Invalid complaint ID.</p>';
+                return;
+            }
+
+            try {
+                const reports = await API.fetchReports();
+                const rep = reports.find(r => r._id === id);
+
+                if (!rep) {
+                    document.getElementById('trackTimeline').innerHTML = '<p class="text-danger">Complaint not found.</p>';
+                    return;
+                }
+
+                document.getElementById('trackComplaintId').textContent = '#' + rep._id.substring(rep._id.length - 6).toUpperCase();
+                document.getElementById('trackType').textContent = rep.wasteType;
+                document.getElementById('trackLocation').textContent = rep.location ? `${rep.location.lat.toFixed(4)}, ${rep.location.lng.toFixed(4)}` : 'Unknown';
+                
+                const badge = document.getElementById('trackStatusBadge');
+                if (rep.status === 'pending') { badge.className = 'badge badge-pending text-lg px-3 py-2'; badge.textContent = 'Pending'; }
+                else if (rep.status === 'assigned') { badge.className = 'badge badge-assigned text-lg px-3 py-2'; badge.textContent = 'Assigned'; }
+                else if (rep.status === 'in_progress') { badge.className = 'badge badge-progress text-lg px-3 py-2'; badge.textContent = 'In Progress'; }
+                else { badge.className = 'badge badge-completed text-lg px-3 py-2'; badge.textContent = 'Completed'; }
+
+                const statuses = ['pending', 'assigned', 'in_progress', 'completed'];
+                const labels = ['Complaint Submitted', 'Authority Reviewed & Assigned', 'Staff In Progress', 'Finished / Resolved'];
+                const icons = ['fa-file-alt', 'fa-user-check', 'fa-spinner fa-spin', 'fa-flag-checkered'];
+                
+                let curIdx = statuses.indexOf(rep.status);
+                let timelineHtml = '';
+
+                for (let i = 0; i < statuses.length; i++) {
+                    let sClass = '';
+                    if (i < curIdx) sClass = 'completed';
+                    else if (i === curIdx) sClass = 'active';
+
+                    let icon = i < curIdx ? 'fa-check' : icons[i];
+                    if (i === curIdx && rep.status !== 'completed') icon = 'fa-spinner fa-spin';
+
+                    timelineHtml += `
+                        <div class="timeline-step ${sClass}">
+                            <div class="icon-wrapper"><i class="fas ${icon}"></i></div>
+                            <div class="step-details">
+                                <h5>${labels[i]}</h5>
+                                ${i === 0 ? `<p class="text-muted text-sm m-0">${new Date(rep.createdAt).toLocaleString()}</p>` : ''}
+                                ${i === 3 && rep.status === 'completed' ? `<p class="text-muted text-sm m-0">${new Date(rep.updatedAt).toLocaleString()}</p>` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                document.getElementById('trackTimeline').innerHTML = timelineHtml;
+                
+            } catch (err) {
+                document.getElementById('trackTimeline').innerHTML = '<p class="text-danger">Network Error.</p>';
+            }
+        });
+    </script>
+</body>
+</html>

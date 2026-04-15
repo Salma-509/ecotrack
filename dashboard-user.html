@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citizen Dashboard - EcoTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    
+    <!-- Top Navigation exactly as pictured -->
+    <nav class="dash-nav">
+        <div class="dash-logo">
+            <div class="logo-icon"><i class="fas fa-leaf"></i></div>
+            EcoTrack
+        </div>
+        <div class="dash-actions">
+            <span id="langToggle" class="lang-text" style="cursor:pointer;"><i class="fas fa-globe"></i> <span id="currentLang">EN</span></span>
+            <span class="user-name">Ravi Kumar</span>
+            <a href="login.html" class="logout-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <!-- Main Container Layout -->
+    <main class="dash-container">
+        
+        <div class="page-header">
+            <div class="page-title">
+                <h1>Welcome, Ravi Kumar 👋</h1>
+                <p class="page-subtitle" data-lang="citizenDashTitle">Dashboard</p>
+            </div>
+            <a href="report-waste.html" class="btn btn-primary">
+                <i class="fas fa-plus"></i> <span data-lang="reportWasteBtn">Report Waste</span>
+            </a>
+        </div>
+
+        <div class="stats-row">
+            <div class="card stat-card">
+                <div class="stat-info">
+                    <p data-lang="totalReports">Total Complaints</p>
+                    <h2 id="userTotal">0</h2>
+                </div>
+                <div class="stat-icon icon-gray">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+            </div>
+            
+            <div class="card stat-card">
+                <div class="stat-info">
+                    <p data-lang="pendingReports">Pending</p>
+                    <h2 id="userPending">0</h2>
+                </div>
+                <div class="stat-icon icon-orange">
+                    <i class="far fa-clock"></i>
+                </div>
+            </div>
+
+            <div class="card stat-card">
+                <div class="stat-info">
+                    <p data-lang="completedReports">Completed</p>
+                    <h2 id="userCompleted">0</h2>
+                </div>
+                <div class="stat-icon icon-green">
+                    <i class="far fa-check-circle"></i>
+                </div>
+            </div>
+        </div>
+
+        <section class="table-section mt-4">
+            <h3 data-lang="complaintHistory">My Complaints</h3>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Waste Type</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="citizenTableBody">
+                        <tr><td colspan="6" class="text-center">Loading from DB...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="js/main.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const userName = localStorage.getItem('ecoTrackUserName') || 'Unknown';
+            try {
+                const reports = await API.fetchReports();
+                const userReports = reports.filter(r => r.citizenName === userName);
+                
+                let pending = 0, completed = 0;
+                const tbody = document.getElementById('citizenTableBody');
+                tbody.innerHTML = '';
+
+                if (userReports.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-center">No reports filed yet.</td></tr>';
+                }
+
+                userReports.reverse().forEach(rep => {
+                    if (rep.status === 'completed') completed++;
+                    else pending++;
+
+                    const shortId = rep._id.substring(rep._id.length - 6).toUpperCase();
+                    const loc = rep.location ? `${rep.location.lat.toFixed(4)}, ${rep.location.lng.toFixed(4)}` : 'N/A';
+                    const date = new Date(rep.createdAt).toLocaleDateString();
+
+                    let statBadge = '';
+                    if (rep.status === 'pending') statBadge = '<span class="badge badge-pending">Pending</span>';
+                    else if (rep.status === 'assigned') statBadge = '<span class="badge badge-assigned">Assigned</span>';
+                    else if (rep.status === 'in_progress') statBadge = '<span class="badge badge-progress">In Progress</span>';
+                    else if (rep.status === 'completed') statBadge = '<span class="badge badge-completed">Completed</span>';
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>#${shortId}</td>
+                            <td style="text-transform:capitalize;">${rep.wasteType}</td>
+                            <td>${loc}</td>
+                            <td>${statBadge}</td>
+                            <td>${date}</td>
+                            <td><a href="track-complaint.html?id=${rep._id}" class="text-main"><i class="far fa-eye"></i> <span data-lang="track">Track</span></a></td>
+                        </tr>
+                    `;
+                });
+
+                document.getElementById('userTotal').textContent = userReports.length;
+                document.getElementById('userPending').textContent = pending;
+                document.getElementById('userCompleted').textContent = completed;
+
+                const curLang = localStorage.getItem('ecoTrackLang');
+                if (curLang && typeof switchLanguage === 'function') {
+                    switchLanguage(curLang);
+                }
+
+            } catch (err) {
+                document.getElementById('citizenTableBody').innerHTML = '<tr><td colspan="6" class="text-center text-danger">Error loading DB records.</td></tr>';
+            }
+        });
+    </script>
+</body>
+</html>

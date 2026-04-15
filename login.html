@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - EcoTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="auth-page">
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2>EcoTrack</h2>
+                <p data-lang="loginAccount">Login to your account</p>
+                <button id="langToggle" class="icon-btn auth-lang"><i class="fas fa-language"></i> <span id="currentLang">EN</span></button>
+            </div>
+            
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label data-lang="email">Email Address</label>
+                    <input type="email" id="email" required>
+                </div>
+                <div class="form-group">
+                    <label data-lang="password">Password</label>
+                    <input type="password" id="password" required>
+                </div>
+                <!-- Role selection for demo purposes to route correctly -->
+                <div class="form-group">
+                    <label data-lang="loginAs">Login As (Demo)</label>
+                    <select id="loginRole" required>
+                        <option value="citizen" data-lang="roleCitizen">Citizen</option>
+                        <option value="authority" data-lang="roleAuthority">Authority</option>
+                        <option value="staff" data-lang="roleStaff">Cleaning Staff</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-full" data-lang="loginBtnStr">Login</button>
+            </form>
+            
+            <div class="auth-footer">
+                <p><span data-lang="noAccount">Don't have an account?</span> <a href="signup.html" data-lang="signup">Signup</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

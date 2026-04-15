@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - EcoTrack</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="light-mode dashboard-body">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Emblem_of_India.svg/200px-Emblem_of_India.svg.png" alt="Gov Logo" class="gov-logo-small">
+                <span>EcoTrack</span>
+            </div>
+            <button id="closeSidebar" class="icon-btn mobile-only"><i class="fas fa-times"></i></button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <ul class="nav-list">
+                <li class="nav-item active" data-target="overview-view">
+                    <a href="#"><i class="fas fa-chart-pie"></i> <span data-lang="overview">Overview</span></a>
+                </li>
+                <li class="nav-item" data-target="report-view">
+                    <a href="#"><i class="fas fa-exclamation-triangle"></i> <span data-lang="navReport">Report Waste</span></a>
+                </li>
+                <li class="nav-item" data-target="tracking-view">
+                    <a href="#"><i class="fas fa-map-marked-alt"></i> <span data-lang="tracking">Live Tracking</span></a>
+                </li>
+                <li class="nav-item" data-target="history-view">
+                    <a href="#"><i class="fas fa-history"></i> <span data-lang="complaints">My Complaints</span></a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar"><i class="fas fa-user"></i></div>
+                    <div class="user-info">
+                        <strong>Citizen User</strong>
+                        <span class="role-badge">Citizen</span>
+                    </div>
+                </div>
+                <a href="login.html" class="logout-btn" data-lang="logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main ContentWrapper -->
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button id="openSidebar" class="icon-btn"><i class="fas fa-bars"></i></button>
+                <h2 id="pageTitle" data-lang="overview">Overview</h2>
+            </div>
+            <div class="nav-controls">
+                <button id="themeToggle" class="icon-btn" aria-label="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <div class="lang-switch">
+                    <select id="languageSelect">
+                        <option value="en">English</option>
+                        <option value="ta">தமிழ்</option>
+                    </select>
+                </div>
+                <div class="notification-bell">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge">3</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="content-area">
+            
+            <!-- Overview View -->
+            <section id="overview-view" class="view-section active">
+                <div class="dashboard-grid">
+                    <div class="stat-box formal-card">
+                        <div class="stat-icon bg-blue"><i class="fas fa-clipboard-list"></i></div>
+                        <div class="stat-details">
+                            <h3 data-lang="totalReports">Total Reports</h3>
+                            <p>1,245</p>
+                        </div>
+                    </div>
+                    <div class="stat-box formal-card">
+                        <div class="stat-icon bg-green"><i class="fas fa-check-circle"></i></div>
+                        <div class="stat-details">
+                            <h3 data-lang="resolved">Resolved</h3>
+                            <p>940</p>
+                        </div>
+                    </div>
+                    <div class="stat-box formal-card">
+                        <div class="stat-icon bg-yellow"><i class="fas fa-spinner"></i></div>
+                        <div class="stat-details">
+                            <h3 data-lang="pending">Pending</h3>
+                            <p>305</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-container">
+                    <div class="formal-card chart-card">
+                        <h3 data-lang="monthlyTrends">Monthly Reporting Trends</h3>
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                    <div class="formal-card chart-card">
+                        <h3 data-lang="wasteCategories">Waste Distribution</h3>
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Report Waste View -->
+            <section id="report-view" class="view-section">
+                <div class="formal-card form-card-wide">
+                    <div class="section-header-left">
+                        <h2 data-lang="reportTitle">Submit Waste Report Form</h2>
+                        <p data-lang="reportInstruction">Please fill out all mandatory fields accurately to ensure rapid dispatch of cleaning staff.</p>
+                    </div>
+                    
+                    <form id="reportForm" class="form-standard">
+                        <div class="form-group row">
+                            <div class="col">
+                                <label for="wasteType" data-lang="wasteType">Waste Type <span class="req">*</span></label>
+                                <select id="wasteType" required>
+                                    <option value="" disabled selected data-lang="selectType">-- Select Type --</option>
+                                    <option value="plastic" data-lang="plastic">Plastic</option>
+                                    <option value="organic" data-lang="organic">Organic</option>
+                                    <option value="biomedical" data-lang="biomedical">Biomedical</option>
+                                    <option value="construction" data-lang="construction">Construction</option>
+                                    <option value="hazardous" data-lang="hazardous">Hazardous</option>
+                                </select>
+                            </div>
+                            <div class="col">
+                                <label for="severity" data-lang="severity">Severity <span class="req">*</span></label>
+                                <select id="severity" required>
+                                    <option value="" disabled selected data-lang="selectSeverity">-- Select Severity --</option>
+                                    <option value="low" data-lang="low">Low</option>
+                                    <option value="medium" data-lang="medium">Medium</option>
+                                    <option value="high" data-lang="high">High</option>
+                                    <option value="critical" data-lang="critical">Critical</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group row">
+                            <div class="col">
+                                <label data-lang="location">GPS Coordinates <span class="req">*</span></label>
+                                <div class="location-picker">
+                                    <input type="text" id="locationText" placeholder="Click pinpoint icon..." readonly data-lang="fetchingLoc" required>
+                                    <button type="button" id="getLocationBtn" class="btn btn-secondary tooltip" data-tooltip="Fetch Coordinates">
+                                        <i class="fas fa-crosshairs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <label data-lang="uploadImage">Photographic Evidence <span class="req">*</span></label>
+                                <div class="file-upload formal-upload">
+                                    <input type="file" id="wasteImage" accept="image/*" required>
+                                    <label for="wasteImage">
+                                        <i class="fas fa-folder-open"></i> <span data-lang="chooseImage">Browse Files</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description" data-lang="description">Additional Notes</label>
+                            <textarea id="description" rows="4" placeholder="Specific landmark or access challenges..." data-lang="descPlaceholder"></textarea>
+                        </div>
+
+                        <div class="form-actions right">
+                            <button type="reset" class="btn btn-outline" data-lang="clearForm">Clear</button>
+                            <button type="submit" class="btn btn-primary" data-lang="submitReport"><i class="fas fa-paper-plane"></i> Submit Official Report</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Tracking View -->
+            <section id="tracking-view" class="view-section">
+                <div class="formal-card map-card">
+                    <h3 data-lang="liveMap">Live Interactive Map</h3>
+                    <div class="map-placeholder">
+                        <i class="fas fa-map-marked-alt fa-3x"></i>
+                        <p>Google Maps Integration Loading...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- History View -->
+            <section id="history-view" class="view-section">
+                <div class="formal-card">
+                    <h3 data-lang="recentReports">Recent Reports</h3>
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Date</th>
+                                    <th>Category</th>
+                                    <th>Location</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>#EC-8092</td>
+                                    <td>Oct 24, 2026</td>
+                                    <td>Plastic</td>
+                                    <td>Central Park St.</td>
+                                    <td><span class="status-badge pending">Pending</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#EC-8091</td>
+                                    <td>Oct 23, 2026</td>
+                                    <td>Organic</td>
+                                    <td>Market Road</td>
+                                    <td><span class="status-badge resolved">Resolved</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#EC-8089</td>
+                                    <td>Oct 20, 2026</td>
+                                    <td>Biomedical</td>
+                                    <td>City Hospital</td>
+                                    <td><span class="status-badge in-progress">In Progress</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="js/lang.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
